@@ -1,41 +1,100 @@
-# Memoraic — The Mosaic Workshop
+# Memoraic
 
-A free, local-first picture-to-brick workshop with an old-web interface. Upload a picture, adjust the crop and palette, see the required blocks, and print a numbered building guide. No accounts, payments, API keys, database, or external services.
+**Turn a picture into a brick mosaic — with a live preview, a parts list, and free printable instructions.**
 
-## Run
+Memoraic is a small, open-source workshop with an old-web look. Choose a picture, experiment with the settings, and build something you can hold. Everything runs in your browser: no account, checkout, or image-processing service.
 
-Open `index.html` directly in a modern browser. Alternatively, with Node.js installed:
+## Get started
+
+[Download the source](https://github.com/DevSav/Memoraic_Open/archive/refs/heads/main.zip), extract it, and open `index.html` in a modern browser. The included mountain postcard lets you try the workshop without uploading anything.
+
+You can also clone and serve it locally with **Node.js 22 or newer**:
 
 ```sh
+git clone https://github.com/DevSav/Memoraic_Open.git
+cd Memoraic_Open
 npm start
 ```
 
-Visit http://127.0.0.1:4173. No dependency installation or build is required.
+Open [localhost:4173](http://127.0.0.1:4173). No dependency installation or build step is needed to run the app. Stop the server with Ctrl+C.
 
-## Use
+## What you can do
 
-1. Choose a JPG, PNG or WebP up to 20 MB, or experiment with the included original mountain illustration.
-2. Set dimensions, layout, zoom, crop position, brightness and palette.
-3. Use individual 1 × 1 pieces or a mix of horizontal 1 × 1 through 1 × 4 pieces.
-4. Download the parts CSV and preview PNG, or print the instructions. Choose **Save as PDF** in the browser print dialog for a downloadable guide.
+- Upload JPG, PNG, or WebP pictures up to 20 MB.
+- Choose a width of 32, 48, 64, or 96 studs, with square, portrait, or landscape layouts.
+- Adjust zoom, horizontal and vertical crop position, and brightness.
+- Use the classic 23-colour palette, four greyscale colours, or eight warm tones.
+- Build with individual 1 × 1 pieces or a mix of horizontal 1 × 1, 1 × 2, 1 × 3, and 1 × 4 pieces.
+- See the mosaic and required quantities update as you change settings.
+- Download the parts list as CSV and the mosaic preview as PNG.
+- Print a build guide, or choose **Save as PDF** in your browser's print dialog.
 
-The guide contains an overview, section map, parts checklist, and numbered 16 × 16 stud sections with a colour key and block outlines. Blocks never cross section boundaries. Counts exclude baseplates and spares. Physical dimensions assume 8 mm stud spacing. Check colour and piece availability with your supplier; the palette is not a stock catalogue.
+The interface adapts to desktop and mobile screens. A keyboard can operate the upload field and all settings.
 
-Images are decoded and processed locally with Canvas. Transparent pixels use a white background. Colours are matched to the nearest RGB entry in the original project's 23-colour palette. The sample is drawn locally; no external image, font, analytics or CDN requests are made.
+## From picture to build
+
+1. **Choose a picture.** Clear subjects and simple backgrounds work best.
+2. **Frame the subject.** Select a size and layout, then adjust zoom and position.
+3. **Choose colours and pieces.** Watch how these choices affect the preview and parts list.
+4. **Gather your materials.** Use compatible plates or tiles, plus baseplates covering the mosaic.
+5. **Print and build.** Start at the top left and work through the numbered sections.
+
+Each guide includes a complete preview, a section map, a parts checklist, and 16 × 16 stud build sections. Colour numbers match the legend, and thick outlines mark individual blocks. Longer blocks never cross a section boundary.
+
+## Privacy
+
+Your chosen picture is decoded and processed on your device. The app does not upload it, store it in browser storage, or send analytics. It uses no remote fonts, image services, or CDNs. Closing or reloading the page clears your current design.
+
+When served from a website, your browser still requests the app's HTML, CSS, and JavaScript from that host. Image processing and exports remain local.
+
+## How it works
+
+The browser crops and resizes the picture using Canvas, composites transparency onto white, and maps each pixel to the nearest palette colour by RGB distance. In mixed-block mode, a greedy row-by-row algorithm groups matching colours into pieces up to four studs long. The inventory and instructions come from that same block layout.
+
+## Limits to keep in mind
+
+- The palette is a set of colour approximations, not a supplier catalogue. Verify availability for your chosen piece types and colours.
+- Counts exclude baseplates and spare pieces. Dimensions assume an 8 mm stud spacing.
+- Layout heights round to multiples of 16 studs, so some sizes have slightly different aspect ratios.
+- The guide describes a flat mosaic. It does not design frames, structural supports, or connectors between baseplates.
+- Colour matching uses RGB distance; it does not yet support perceptual matching, dithering, or custom palettes.
+- Projects are not saved between visits. Export your preview and instructions before leaving.
+- Large images and long print guides can take more memory, especially on phones.
 
 ## Development
 
-- `index.html`: accessible form controls and page structure.
-- `style.css`: retro desktop styling, mobile layout and print styles.
-- `core.js`: colour matching, section-safe horizontal packing and inventory.
-- `app.js`: image input, crop, previews, exports and instructions.
-- `server.cjs`: optional loopback-only static server.
-- `tests/core.test.cjs`: algorithm invariants. Run `npm test`.
+Plain HTML, CSS, and JavaScript keep the app easy to run and inspect. Node.js is used only for the optional local server and tests.
 
-This edition intentionally does not include the commercial backend's order management, stock integration, frame connectors or structural board planning. Baseplates need separate support if joining multiple boards.
+```sh
+npm test
+npm run check
+```
 
-## Separate repository
+Tests check colour mapping, transparent pixels, restricted palettes, complete stud coverage, section boundaries, and inventory totals. Syntax checks cover the application scripts.
 
-This folder is the root of the new edition. Do not copy the parent repository's `.git`, `.env` files, customer data, order files or deployment configuration into it. Publish this folder to a new GitHub repository after reviewing it.
+| File                  | Purpose                                                |
+| --------------------- | ------------------------------------------------------ |
+| `index.html`          | Page structure and form controls                       |
+| `style.css`           | Retro styling, responsive layout, and print layout     |
+| `core.js`             | Palette, colour matching, block packing, and inventory |
+| `app.js`              | Uploads, crop controls, previews, and exports          |
+| `server.cjs`          | Optional local server, bound to 127.0.0.1              |
+| `tests/core.test.cjs` | Mosaic algorithm tests                                 |
 
-An open-source licence has not yet been selected by the owner. Choose and add a licence before publishing this as open source; until then this is a local release candidate, not a licensed public release.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow and manual checks.
+
+## Hosting
+
+The app can be served by any static host. Publish `index.html`, `style.css`, `core.js`, and `app.js` together at the same path. There is no backend, build command, or environment configuration. Include `README.md` and `LICENSE` so the project information remains available.
+
+The included Node server is a local development convenience, not a production hosting service.
+
+## Contributing
+
+Bug reports, accessibility improvements, documentation fixes, and pull requests are welcome. Use [GitHub Issues](https://github.com/DevSav/Memoraic_Open/issues) for reproducible bugs and feature proposals. Do not include private pictures or credentials in an issue.
+
+## Licence
+
+Memoraic is released under the [MIT License](LICENSE), using the [standard MIT text](https://opensource.org/license/mit). The included sample artwork is drawn by the app and covered by the same licence.
+
+Memoraic is an independent project and is not affiliated with or endorsed by the LEGO Group.
