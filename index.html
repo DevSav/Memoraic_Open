@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn your pictures into brick mosaics. Free previews, parts lists and printable instructions. Everything stays in your browser.">
+  <title>Memoraic • The Mosaic Workshop</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='navy'/%3E%3Ctext x='4' y='25' font-size='27' fill='white'%3EM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="core.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#workshop">Skip to workshop</a>
+<div class="site" id="screen">
+  <header>
+    <div class="browser-bar"><span>▦ Memoraic — The Mosaic Workshop</span><span aria-hidden="true">▰ ▣</span></div>
+    <nav aria-label="Main navigation"><a href="#workshop">Workshop</a> <span>|</span> <a href="#help">How to build</a> <span>|</span> <a href="README.md">About this project</a><span class="nav-note">No account. No checkout.</span></nav>
+    <div class="masthead"><div class="brick-mark" aria-hidden="true">▦</div><div><h1>Memoraic</h1><p>Your pictures. A little patience. A whole lot of bricks.</p></div><div class="badge">FREE TO BUILD<br><strong>Made for everyone</strong></div></div>
+    <div class="welcome"><strong>Welcome to the mosaic workshop!</strong> Turn a favourite picture into something you can build with your hands.</div>
+  </header>
+  <main id="workshop">
+    <div class="workshop-heading"><h2>Let's make a mosaic.</h2><span>Upload · Tinker · Build</span></div>
+    <div class="workspace">
+      <section class="window settings" aria-labelledby="settings-title">
+        <h3 class="title-bar" id="settings-title">1. Your picture & settings</h3>
+        <div class="panel">
+          <label class="upload" for="upload"><strong>Choose a picture…</strong><span>JPG, PNG or WebP · up to 20 MB</span><input id="upload" type="file" accept="image/jpeg,image/png,image/webp"></label>
+          <p id="filename" class="small">Trying it out? A sample is loaded below.</p>
+          <button type="button" id="sample">Use sample picture</button>
+          <hr>
+          <label for="size">Mosaic size</label><select id="size"><option value="32">Small · 32 studs wide</option><option value="48" selected>Medium · 48 studs wide</option><option value="64">Large · 64 studs wide</option><option value="96">Extra large · 96 studs wide</option></select>
+          <label for="shape">Layout</label><select id="shape"><option value="1">Square</option><option value="1.3333333333">Portrait</option><option value="0.6666666667">Landscape</option></select>
+          <fieldset><legend>Frame your picture</legend>
+            <label for="zoom">Zoom <output id="zoom-value">1×</output></label><input id="zoom" type="range" min="1" max="3" value="1" step="0.05">
+            <label for="panX">Left / right</label><input id="panX" type="range" min="0" max="100" value="50">
+            <label for="panY">Up / down</label><input id="panY" type="range" min="0" max="100" value="50">
+          </fieldset>
+          <label for="palette">Colour palette</label><select id="palette"><option value="all">Classic · 23 colours</option><option value="gray">Black & white · 4 colours</option><option value="warm">Warm tones · 8 colours</option></select>
+          <label for="brightness">Brightness <output id="brightness-value">0</output></label><input id="brightness" type="range" min="-60" max="60" value="0">
+          <label for="pieces">Block style</label><select id="pieces"><option value="single">Individual 1 × 1 pieces</option><option value="mixed">Mix of 1 × 1, 1 × 2, 1 × 3, 1 × 4</option></select>
+          <label class="check"><input id="studs" type="checkbox" checked> Show studs & block outlines</label>
+          <p class="privacy">Your picture stays on your device. All processing happens in this browser.</p>
+        </div>
+      </section>
+      <section class="window preview" aria-labelledby="preview-title">
+        <h3 class="title-bar" id="preview-title">2. The big picture</h3>
+        <div class="preview-toolbar"><span id="dimensions"></span><button id="compare" type="button" aria-pressed="false">Show original crop</button></div>
+        <div class="canvas-stage"><canvas id="mosaic" role="img" aria-label="Mosaic preview of the sample picture"></canvas></div>
+        <div class="status-bar"><span id="status" role="status">Preparing your mosaic…</span><span>100% free</span></div>
+        <div class="preview-tip"><strong>A little building advice:</strong> fewer studs make a quicker build. More studs bring out the details.</div>
+      </section>
+      <aside class="window inventory" aria-labelledby="parts-title">
+        <h3 class="title-bar" id="parts-title">3. Your building kit</h3>
+        <div class="panel">
+          <div class="totals"><div><strong id="piece-count">0</strong><span>pieces</span></div><div><strong id="colour-count">0</strong><span>colours</span></div></div>
+          <p class="small">Exact quantities for the current design. Baseplates are separate.</p>
+          <div class="parts-scroll"><table><caption class="sr-only">Required blocks by colour and size</caption><thead><tr><th>Colour / block</th><th>Qty</th></tr></thead><tbody id="parts"></tbody></table></div>
+          <button class="primary" id="print" type="button">Print building instructions</button>
+          <p class="small">Choose “Save as PDF” in the print dialog to keep a copy.</p>
+          <button class="full" id="csv" type="button">Save parts list (.csv)</button>
+          <button class="full" id="png" type="button">Save mosaic picture (.png)</button>
+        </div>
+      </aside>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <section class="help window" id="help"><h3 class="title-bar">Read me first — from pixels to pieces</h3><div class="help-columns">
+      <div><h4>Pick a good picture</h4><p>Clear subjects and simple backgrounds work best. Use the crop controls to give your subject room to shine.</p></div>
+      <div><h4>Gather your blocks</h4><p>The list updates as you experiment. Choose compatible plates or tiles in the listed sizes, plus baseplates covering the mosaic. Colour availability varies by supplier.</p></div>
+      <div><h4>Build one section at a time</h4><p>Print the guide for numbered 16 × 16 sections. Follow the colour key and block outlines, working from the top left. Counts include no spare pieces.</p></div>
+    </div></section>
+  </main>
+  <footer><span>♥ Made for the joy of making.</span><span class="web-badge">PICTURES INTO PIXELS<br>PIXELS INTO BRICKS</span><span>Memoraic · Community edition<br><a href="#workshop">Back to the workshop</a></span></footer>
+</div>
+<div id="print-guide"></div>
+</body>
+</html>
