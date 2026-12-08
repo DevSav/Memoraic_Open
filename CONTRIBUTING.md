@@ -28,10 +28,11 @@ Use two-space indentation and readable, expanded code. Add meaningful tests when
 
 - Load the sample and upload a JPG, PNG, and transparent PNG.
 - Check an invalid file and a file larger than 20 MB produce useful errors.
-- Change size, layout, crop, brightness, palette, and block style.
+- Change size, layout, crop, brightness, palette, frame, and block style. Confirm Balanced is the default and uses only 1 × 1, 1 × 2, and 1 × 4 pieces.
+- Toggle baseplate availability. Confirm impossible layouts block instructions and missing connectors produce a clear warning.
 - Compare the original crop with the mosaic.
 - Download CSV and PNG exports.
-- Print or save a PDF; check its overview, parts checklist, colour keys, and section boundaries.
+- Print or save both board-by-board and row-by-row PDFs. Check the first-page map, baseplate setup, colour keys, complete connectors, and one-time placement of each piece.
 - Try a narrow mobile viewport and navigate controls with a keyboard.
 - Open `index.html` directly to confirm it still works without the server.
 
@@ -43,4 +44,4 @@ Include the browser and operating system, steps to reproduce, what you expected,
 
 ## Licence
 
-By submitting a contribution, you agree that it can be distributed under this project's MIT licence. Only contribute code and assets that you have permission to share.
+By submitting a contribution, you agree that it can be distributed under this project's PolyForm Noncommercial License 1.0.0. Only contribute code and assets that you have permission to share.

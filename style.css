@@ -645,3 +645,57 @@ footer {
     -webkit-print-color-adjust: exact;
   }
 }
+
+.build-warning {
+  background: #fff3cc;
+  color: #482900;
+  border: 1px solid #8a6400;
+  padding: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#instruction-mode {
+  margin: 8px 0 12px;
+}
+.build-map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media print {
+  .overview-map {
+    width: 180mm;
+    height: 205mm;
+    margin: 0 auto;
+  }
+  .setup-map {
+    width: 175mm;
+    height: 95mm;
+    margin: 0 auto 5mm;
+  }
+  .step-map {
+    width: 175mm;
+    max-height: 170mm;
+    margin: 0 auto;
+  }
+  .step-parts {
+    font-size: 9pt;
+    line-height: 1.6;
+  }
+  .build-map {
+    break-inside: avoid;
+  }
+  #print-guide .print-key {
+    font-size: 8pt;
+    gap: 3px 10px;
+  }
+  #print-guide h2 {
+    margin: 0 0 4mm;
+  }
+  #print-guide p {
+    font-size: 10pt;
+  }
+  #print-guide thead {
+    display: table-header-group;
+  }
+}

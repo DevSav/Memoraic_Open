@@ -1,7 +1,18 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-const { palette, getPalette, customDimensions, quantize, pack, inventory } =
-  Mosaic;
+const {
+  palette,
+  getPalette,
+  customDimensions,
+  quantize,
+  pack,
+  inventory,
+  planBoards,
+  blockWidth,
+  blockHeight,
+  connectionReport,
+  buildSteps,
+} = Mosaic;
 const preview = $("mosaic"),
   ctx = preview.getContext("2d");
 let source = null,
@@ -106,6 +117,7 @@ function crop(w, h) {
     ch,
   ];
 }
+
 function render() {
   if (!source) return;
   const custom = $("size").value === "custom";
@@ -123,26 +135,80 @@ function render() {
         w: standardWidth,
         h: Math.round((standardWidth * Number($("shape").value)) / 16) * 16,
       };
+  const margin = Number($("margin").value),
+    edge = Number($("edge").value);
+  const innerW = w - margin * 2,
+    innerH = h - margin * 2;
   const small = canvas(w, h),
     p = small.getContext("2d");
   p.fillStyle = "#fff";
   p.fillRect(0, 0, w, h);
-  p.drawImage(source, ...crop(w, h), 0, 0, w, h);
+  p.drawImage(source, ...crop(innerW, innerH), margin, margin, innerW, innerH);
   const grid = quantize(
     p.getImageData(0, 0, w, h).data,
     getPalette($("palette").value, custom),
     Number($("brightness").value),
   );
-  const blocks = pack(grid, w, h, $("pieces").value === "mixed"),
-    parts = inventory(blocks);
-  model = { w, h, grid, blocks, parts };
-  $("zoom-value").textContent = `${Number($("zoom").value).toFixed(2)}×`;
+  // Preserve the selected physical frame colour independently of image adjustments.
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      if (x < margin || y < margin || x >= w - margin || y >= h - margin)
+        grid[y * w + x] = edge;
+  const enabled = ["48", "32", "16x32"].filter(
+    (key) => $("board-" + key).checked,
+  );
+  const boards = planBoards(w, h, enabled);
+  const blocks = pack(
+    grid,
+    w,
+    h,
+    $("pieces").value === "mixed",
+    boards || [],
+    margin,
+  );
+  const parts = inventory(blocks),
+    connections = connectionReport(boards || [], blocks);
+  model = {
+    w,
+    h,
+    grid,
+    blocks,
+    parts,
+    boards: boards || [],
+    connections,
+    margin,
+    edge,
+    valid: Boolean(boards),
+  };
+  $("print-guide").replaceChildren();
+  $("zoom-value").textContent = Number($("zoom").value).toFixed(2) + "×";
   $("brightness-value").textContent = $("brightness").value;
   $("dimensions").textContent =
     `${w} × ${h} studs · ${(w * 0.8).toFixed(1)} × ${(h * 0.8).toFixed(1)} cm`;
   $("piece-count").textContent = blocks.length.toLocaleString();
   $("colour-count").textContent = new Set(grid).size;
-  $("status").textContent = `Ready · ${((w / 16) * h) / 16} printable sections`;
+  for (const id of ["print", "csv"]) $(id).disabled = !boards;
+  const uncovered = connections.filter((s) => !s.count);
+  $("build-warning").hidden = Boolean(boards) && !uncovered.length;
+  $("build-warning").textContent = !boards
+    ? "These baseplates cannot cover this mosaic. Enable more baseplate sizes or change the mosaic dimensions. Parts export and instructions are unavailable until the layout fits."
+    : `${uncovered.length} board join(s) have no matching-colour connector: ${uncovered.map((s) => "P" + s.a + "–P" + s.b).join(", ")}. Align and support these boards separately, or try a frame / different image settings. Colours are never changed to force a connection.`;
+  $("status").textContent = boards
+    ? `${boards.length} baseplates · ${blocks.filter((b) => b.crossesSeam).length} connectors · ${buildSteps(boards, blocks, w, h, $("instruction-mode").value).length} build steps`
+    : "No compatible baseplate layout";
+  $("board-summary").replaceChildren();
+  if (boards) {
+    const counts = new Map();
+    for (const b of boards) {
+      const key = [b.width, b.height].sort((a, b) => a - b).join(" × ");
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    for (const [size, count] of counts) {
+      const li = document.createElement("li");
+      li.textContent = `${count} × ${size} baseplate`;
+      $("board-summary").append(li);
+    }
+  }
   $("parts").replaceChildren();
   for (const item of parts) {
     const tr = document.createElement("tr"),
@@ -152,7 +218,7 @@ function render() {
       size = document.createElement("small");
     swatch.className = "swatch";
     swatch.style.background = colour(item.colour).css;
-    size.textContent = `1 × ${item.length}`;
+    size.textContent = "1 × " + item.length;
     name.append(
       swatch,
       document.createTextNode(colour(item.colour).name),
@@ -165,18 +231,29 @@ function render() {
   drawPreview();
 }
 function drawPreview() {
-  const { w, h, grid, blocks } = model,
+  const { w, h, grid, blocks, boards, margin, edge } = model,
     cell = 12;
   preview.width = w * cell;
   preview.height = h * cell;
   preview.setAttribute(
     "aria-label",
-    `${original ? "Original crop" : "Mosaic preview"}, ${w} by ${h} studs, ${blocks.length} pieces`,
+    `${original ? "Original crop" : "Mosaic preview"}, ${w} by ${h} studs, ${blocks.length} pieces, ${boards.length} baseplates`,
   );
   if (original) {
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = colour(edge).css;
     ctx.fillRect(0, 0, preview.width, preview.height);
-    ctx.drawImage(source, ...crop(w, h), 0, 0, preview.width, preview.height);
+    const iw = w - 2 * margin,
+      ih = h - 2 * margin;
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(margin * cell, margin * cell, iw * cell, ih * cell);
+    ctx.drawImage(
+      source,
+      ...crop(iw, ih),
+      margin * cell,
+      margin * cell,
+      iw * cell,
+      ih * cell,
+    );
     return;
   }
   for (let y = 0; y < h; y++)
@@ -207,18 +284,35 @@ function drawPreview() {
         ctx.stroke();
       }
     }
-  if ($("studs").checked) {
-    ctx.strokeStyle = "#0006";
-    ctx.lineWidth = 0.8;
-    for (const b of blocks)
+  if ($("studs").checked)
+    for (const b of blocks) {
+      ctx.strokeStyle =
+        b.crossesSeam && $("show-boards").checked ? "#b00055" : "#0008";
+      ctx.lineWidth = b.crossesSeam && $("show-boards").checked ? 2 : 1;
       ctx.strokeRect(
-        b.x * cell + 0.4,
-        b.y * cell + 0.4,
-        b.length * cell - 0.8,
-        cell - 0.8,
+        b.x * cell + 0.5,
+        b.y * cell + 0.5,
+        blockWidth(b) * cell - 1,
+        blockHeight(b) * cell - 1,
       );
+    }
+  if ($("show-boards").checked) {
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = "#000080";
+    ctx.lineWidth = 2;
+    for (const b of boards)
+      ctx.strokeRect(b.x * cell, b.y * cell, b.width * cell, b.height * cell);
+    ctx.setLineDash([]);
+    ctx.font = "bold 13px Arial";
+    for (const b of boards) {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(b.x * cell + 2, b.y * cell + 2, 32, 19);
+      ctx.fillStyle = "#000080";
+      ctx.fillText("P" + b.id, b.x * cell + 5, b.y * cell + 16);
+    }
   }
 }
+
 function download(blob, name) {
   const url = URL.createObjectURL(blob),
     a = document.createElement("a");
@@ -227,6 +321,7 @@ function download(blob, name) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
 function printPage(title) {
   const section = document.createElement("section");
   section.className = "print-page";
@@ -241,129 +336,317 @@ function paragraph(parent, text) {
   p.textContent = text;
   parent.append(p);
 }
-function preparePrint() {
-  if (!model) return;
-  $("print-guide").replaceChildren();
-  const { w, h, grid, blocks, parts } = model;
-  const cover = printPage("Memoraic — your building guide");
-  paragraph(
-    cover,
-    `${w} × ${h} studs • ${(w * 0.8).toFixed(1)} × ${(h * 0.8).toFixed(1)} cm • ${blocks.length.toLocaleString()} pieces • ${new Set(grid).size} colours`,
-  );
-  const wasOriginal = original;
-  original = false;
-  drawPreview();
-  const img = new Image();
-  img.src = preview.toDataURL();
-  img.className = "print-overview";
-  img.alt = "Complete mosaic overview";
-  cover.append(img);
-  original = wasOriginal;
-  drawPreview();
-  paragraph(
-    cover,
-    "Start at the top-left corner. Each section covers 16 × 16 studs. Section coordinates refer to the full mosaic. Numbers inside the blocks match the colour key. Thick outlines show whole blocks; thin lines mark studs. All blocks run horizontally.",
-  );
-  paragraph(
-    cover,
-    "Use compatible plates or tiles of the listed sizes, and baseplates covering the full mosaic. Baseplates and spare pieces are not included in the parts count. Physical size assumes 8 mm stud spacing.",
-  );
-  const map = document.createElement("table");
-  for (let y = 0; y < h / 16; y++) {
+function appendTable(parent, headers, rows) {
+  const table = document.createElement("table"),
+    head = document.createElement("thead"),
+    tr = document.createElement("tr"),
+    body = document.createElement("tbody");
+  for (const name of headers) {
+    const th = document.createElement("th");
+    th.textContent = name;
+    tr.append(th);
+  }
+  head.append(tr);
+  table.append(head);
+  for (const row of rows) {
     const tr = document.createElement("tr");
-    for (let x = 0; x < w / 16; x++) {
+    for (const value of row) {
       const td = document.createElement("td");
-      td.textContent = `Section ${y * (w / 16) + x + 1}`;
+      td.textContent = value;
       tr.append(td);
     }
-    map.append(tr);
+    body.append(tr);
   }
-  cover.append(map);
-  const shopping = printPage("Parts checklist");
+  table.append(body);
+  parent.append(table);
+}
+function appendKey(parent, pieces) {
+  const key = document.createElement("div");
+  key.className = "print-key";
+  for (const id of [...new Set(pieces.map((b) => b.colour))].sort(
+    (a, b) => a - b,
+  )) {
+    const span = document.createElement("span"),
+      swatch = document.createElement("span");
+    swatch.className = "swatch";
+    swatch.style.background = colour(id).css;
+    span.append(swatch, document.createTextNode(id + " = " + colour(id).name));
+    key.append(span);
+  }
+  parent.append(key);
+}
+let mapSequence = 0;
+function buildMap(bounds, active = null, completed = new Set(), empty = false) {
+  const { w, h, blocks, boards } = model;
+  const { x0, y0, x1, y1 } = bounds,
+    pad = 1.5;
+  const ns = "http://www.w3.org/2000/svg";
+  function element(tag, attributes, text) {
+    const el = document.createElementNS(ns, tag);
+    for (const [name, value] of Object.entries(attributes))
+      el.setAttribute(name, String(value));
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+  const svg = element("svg", {
+    viewBox: `${x0 - pad} ${y0 - pad} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad}`,
+    role: "img",
+    "aria-label": empty ? "Baseplate arrangement" : "Numbered block map",
+    class: "build-map",
+  });
+  const id = "map-" + ++mapSequence,
+    defs = element("defs", {}),
+    clip = element("clipPath", { id });
+  clip.append(
+    element("rect", { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }),
+  );
+  defs.append(clip);
+  svg.append(defs);
+  svg.append(
+    element("rect", {
+      x: x0,
+      y: y0,
+      width: x1 - x0,
+      height: y1 - y0,
+      fill: "white",
+    }),
+  );
+  const content = element("g", { "clip-path": "url(#" + id + ")" });
+  const labels = element("g", {});
+  if (!empty)
+    for (const b of blocks) {
+      const bw = blockWidth(b),
+        bh = blockHeight(b);
+      if (b.x >= x1 || b.y >= y1 || b.x + bw <= x0 || b.y + bh <= y0) continue;
+      const current = !active || active.has(b),
+        done = completed.has(b);
+      const fill = current ? colour(b.colour).css : done ? "#e0e0e0" : "white";
+      content.append(
+        element("rect", {
+          x: b.x,
+          y: b.y,
+          width: bw,
+          height: bh,
+          fill,
+          stroke: current ? (b.crossesSeam ? "#b00055" : "#222") : "#aaa",
+          "stroke-width": current ? 0.065 : 0.025,
+        }),
+      );
+      if (current) {
+        const cx = b.x + bw / 2,
+          cy = b.y + bh / 2;
+        labels.append(
+          element("rect", {
+            x: cx - 0.26,
+            y: cy - 0.22,
+            width: 0.52,
+            height: 0.44,
+            fill: "white",
+            "fill-opacity": 0.94,
+          }),
+        );
+        labels.append(
+          element(
+            "text",
+            {
+              x: cx,
+              y: cy + 0.13,
+              "font-size": 0.38,
+              "font-family": "Arial",
+              "text-anchor": "middle",
+              fill: "#111",
+            },
+            b.colour,
+          ),
+        );
+      }
+    }
+  // One vector path for the stud grid keeps large print guides lightweight.
+  let gridPath = "";
+  for (let x = x0; x <= x1; x++) gridPath += `M${x},${y0}V${y1}`;
+  for (let y = y0; y <= y1; y++) gridPath += `M${x0},${y}H${x1}`;
+  content.append(
+    element("path", {
+      d: gridPath,
+      fill: "none",
+      stroke: "#444",
+      "stroke-opacity": 0.3,
+      "stroke-width": 0.015,
+    }),
+  );
+  for (const b of boards) {
+    content.append(
+      element("rect", {
+        x: b.x,
+        y: b.y,
+        width: b.width,
+        height: b.height,
+        fill: "none",
+        stroke: "#000080",
+        "stroke-width": 0.12,
+        "stroke-dasharray": ".4 .2",
+      }),
+    );
+    if (empty) {
+      content.append(
+        element(
+          "text",
+          {
+            x: b.x + b.width / 2,
+            y: b.y + b.height / 2,
+            "font-size": Math.min(b.width, b.height) / 5,
+            "text-anchor": "middle",
+            fill: "#000080",
+          },
+          "P" + b.id,
+        ),
+      );
+    }
+  }
+  content.append(labels);
+  svg.append(content);
+  const tickEvery = Math.max(x1 - x0, y1 - y0) > 64 ? 8 : 1;
+  for (let x = x0; x < x1; x++)
+    if (x === x0 || x === x1 - 1 || (x + 1) % tickEvery === 0)
+      svg.append(
+        element(
+          "text",
+          {
+            x: x + 0.5,
+            y: y0 - 0.35,
+            "font-size": tickEvery > 1 ? 0.8 : 0.38,
+            "text-anchor": "middle",
+            "font-family": "Arial",
+          },
+          x + 1,
+        ),
+      );
+  for (let y = y0; y < y1; y++)
+    if (y === y0 || y === y1 - 1 || (y + 1) % tickEvery === 0)
+      svg.append(
+        element(
+          "text",
+          {
+            x: x0 - 0.3,
+            y: y + 0.65,
+            "font-size": tickEvery > 1 ? 0.8 : 0.38,
+            "text-anchor": "end",
+            "font-family": "Arial",
+          },
+          y + 1,
+        ),
+      );
+  return svg;
+}
+function preparePrint() {
+  $("print-guide").replaceChildren();
+  if (!model || !model.valid) {
+    const page = printPage("No compatible baseplate layout");
+    paragraph(
+      page,
+      "Return to the workshop and enable compatible baseplates before printing.",
+    );
+    return;
+  }
+  const { w, h, blocks, parts, boards, connections } = model;
+  const cover = printPage("Memoraic — detailed build map");
+  paragraph(
+    cover,
+    `${w} × ${h} studs · ${(w * 0.8).toFixed(1)} × ${(h * 0.8).toFixed(1)} cm · ${blocks.length.toLocaleString()} pieces · ${boards.length} baseplates`,
+  );
+  const overview = buildMap({ x0: 0, y0: 0, x1: w, y1: h });
+  overview.classList.add("overview-map");
+  cover.append(overview);
+  paragraph(
+    cover,
+    "Numbers are colour IDs. Solid outlines show complete blocks; dashed navy lines show baseplate joins. Magenta outlines mark blocks connecting boards. Detailed step pages enlarge the working area.",
+  );
+  const setup = printPage("Baseplate setup & connection plan");
+  const empty = buildMap({ x0: 0, y0: 0, x1: w, y1: h }, null, new Set(), true);
+  empty.classList.add("setup-map");
+  setup.append(empty);
+  paragraph(
+    setup,
+    "Lay out ALL baseplates on a flat surface before placing blocks. Keep them aligned throughout the build. Cross-board pieces are placed whole, with support under both boards.",
+  );
+  appendTable(
+    setup,
+    ["Board", "Size (studs)", "Columns", "Rows"],
+    boards.map((b) => [
+      "P" + b.id,
+      b.width + " × " + b.height,
+      `${b.x + 1}–${b.x + b.width}`,
+      `${b.y + 1}–${b.y + b.height}`,
+    ]),
+  );
+  const uncovered = connections.filter((s) => !s.count);
+  paragraph(
+    setup,
+    uncovered.length
+      ? "Unbridged joins: " +
+          uncovered.map((s) => "P" + s.a + "–P" + s.b).join(", ") +
+          ". These joins need separate support. No colour-matching connector could be placed with the current settings."
+      : connections.length
+        ? "Every neighbouring-board join has at least one connector. This is a placement plan, not a guarantee of structural strength."
+        : "This mosaic uses one baseplate; no seam connectors are needed.",
+  );
+  if (connections.length)
+    appendTable(
+      setup,
+      ["Join", "Direction", "Connector pieces"],
+      connections.map((s) => [
+        "P" + s.a + "–P" + s.b,
+        s.orientation === "H" ? "Left / right" : "Top / bottom",
+        s.count,
+      ]),
+    );
+  const shopping = printPage("Colour key & parts checklist");
   paragraph(
     shopping,
-    "Colour IDs below match the numbers in the build sections. Choose one consistent piece type (plates or tiles). Check supplier availability for each colour and size.",
+    "Use 1 × 1, 1 × 2 and 1 × 4 compatible pieces. Counts include the frame and seam connectors, with no spares. Baseplates are listed separately in the setup plan.",
   );
-  const table = document.createElement("table");
-  table.innerHTML =
-    "<thead><tr><th>Colour ID / name</th><th>Block size</th><th>Quantity</th></tr></thead>";
-  const tbody = document.createElement("tbody");
-  for (const item of parts) {
-    const tr = document.createElement("tr");
-    for (const text of [
-      `${item.colour} · ${colour(item.colour).name}`,
-      `1 × ${item.length}`,
-      String(item.quantity),
-    ]) {
-      const td = document.createElement("td");
-      td.textContent = text;
-      tr.append(td);
-    }
-    tbody.append(tr);
-  }
-  table.append(tbody);
-  shopping.append(table);
-  for (let sy = 0; sy < h; sy += 16)
-    for (let sx = 0; sx < w; sx += 16) {
-      const n = (sy / 16) * (w / 16) + sx / 16 + 1,
-        page = printPage(`Section ${n} of ${((w / 16) * h) / 16}`);
-      paragraph(
-        page,
-        `Rows ${sy + 1}–${sy + 16} · Columns ${sx + 1}–${sx + 16} · Keep the top of this page facing the top of your mosaic.`,
-      );
-      const c = canvas(850, 850),
-        p = c.getContext("2d"),
-        cell = 48,
-        offset = 60,
-        ids = new Set();
-      p.fillStyle = "#fff";
-      p.fillRect(0, 0, 850, 850);
-      p.font = "16px Arial";
-      p.textAlign = "center";
-      p.textBaseline = "middle";
-      for (let i = 0; i < 16; i++) {
-        p.fillStyle = "#111";
-        p.fillText(String(sx + i + 1), offset + (i + 0.5) * cell, 30);
-        p.fillText(String(sy + i + 1), 30, offset + (i + 0.5) * cell);
-      }
-      for (let y = 0; y < 16; y++)
-        for (let x = 0; x < 16; x++) {
-          const id = grid[(sy + y) * w + sx + x];
-          ids.add(id);
-          p.fillStyle = colour(id).css;
-          p.fillRect(offset + x * cell, offset + y * cell, cell, cell);
-          p.strokeStyle = "#888";
-          p.lineWidth = 0.5;
-          p.strokeRect(offset + x * cell, offset + y * cell, cell, cell);
-        }
-      for (const b of blocks.filter(
-        (b) => b.x >= sx && b.x < sx + 16 && b.y >= sy && b.y < sy + 16,
-      )) {
-        const x = offset + (b.x - sx) * cell,
-          y = offset + (b.y - sy) * cell;
-        p.strokeStyle = "#111";
-        p.lineWidth = 2;
-        p.strokeRect(x, y, b.length * cell, cell);
-        const cx = x + (b.length * cell) / 2,
-          cy = y + cell / 2;
-        p.fillStyle = "white";
-        p.fillRect(cx - 13, cy - 12, 26, 24);
-        p.fillStyle = "black";
-        p.fillText(String(b.colour), cx, cy);
-      }
-      c.className = "print-section";
-      page.append(c);
-      const key = document.createElement("div");
-      key.className = "print-key";
-      for (const id of [...ids].sort((a, b) => a - b)) {
-        const label = document.createElement("span");
-        label.textContent = `${id} = ${colour(id).name}`;
-        key.append(label);
-      }
-      page.append(key);
-      paragraph(page, "□ Section completed");
-    }
+  appendKey(shopping, blocks);
+  appendTable(
+    shopping,
+    ["Colour ID / name", "Block size", "Quantity"],
+    parts.map((p) => [
+      p.colour + " · " + colour(p.colour).name,
+      "1 × " + p.length,
+      p.quantity,
+    ]),
+  );
+  const steps = buildSteps(boards, blocks, w, h, $("instruction-mode").value),
+    completed = new Set();
+  steps.forEach((step, index) => {
+    const page = printPage(
+      `Step ${index + 1} of ${steps.length} — ${step.title}`,
+    );
+    paragraph(
+      page,
+      "Place the coloured, numbered pieces only. Grey pieces were placed earlier; white areas are for later. Place each connector whole, even when it extends into a neighbouring board or the next row.",
+    );
+    const map = buildMap(step, new Set(step.blocks), completed);
+    map.classList.add("step-map");
+    page.append(map);
+    appendKey(page, step.blocks);
+    const list = inventory(step.blocks);
+    const needed = document.createElement("p");
+    needed.className = "step-parts";
+    needed.textContent =
+      "Pieces for this step: " +
+      list
+        .map((p) => `${p.quantity} × [colour ${p.colour}, 1 × ${p.length}]`)
+        .join(" · ");
+    page.append(needed);
+    const bridges = step.blocks.filter((b) => b.crossesSeam);
+    paragraph(
+      page,
+      `${step.blocks.length} new pieces · ${bridges.length} seam connectors · □ Step completed`,
+    );
+    for (const b of step.blocks) completed.add(b);
+  });
 }
+
 async function loadFile(file) {
   if (!file) return;
   const version = ++loadVersion;
@@ -410,6 +693,13 @@ for (const id of [
   "brightness",
   "pieces",
   "studs",
+  "margin",
+  "edge",
+  "board-48",
+  "board-32",
+  "board-16x32",
+  "show-boards",
+  "instruction-mode",
 ])
   $(id).addEventListener("input", () => {
     cancelAnimationFrame(frame);
@@ -422,13 +712,21 @@ $("compare").addEventListener("click", () => {
   drawPreview();
 });
 $("csv").addEventListener("click", () => {
+  if (!model.valid) return;
   const lines = [
-    "Colour ID,Colour,Block size,Quantity",
+    "Type,Colour ID,Colour,Size,Quantity",
     ...model.parts.map(
       (p) =>
-        `${p.colour},${colour(p.colour).name},1 x ${p.length},${p.quantity}`,
+        `Piece,${p.colour},${colour(p.colour).name},1 x ${p.length},${p.quantity}`,
     ),
   ];
+  const boardCounts = new Map();
+  for (const board of model.boards) {
+    const key = [board.width, board.height].sort((a, b) => a - b).join(" x ");
+    boardCounts.set(key, (boardCounts.get(key) || 0) + 1);
+  }
+  for (const [size, quantity] of boardCounts)
+    lines.push(`Baseplate,,,${size},${quantity}`);
   download(
     new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" }),
     "memoraic-parts.csv",
@@ -447,8 +745,10 @@ $("png").addEventListener("click", () => {
 });
 $("print").addEventListener("click", () => {
   render();
-  preparePrint();
-  window.print();
+  if (model.valid) window.print();
 });
-window.addEventListener("beforeprint", preparePrint);
+window.addEventListener("beforeprint", () => {
+  render();
+  preparePrint();
+});
 sample();

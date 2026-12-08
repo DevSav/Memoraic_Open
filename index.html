@@ -138,14 +138,48 @@
                 max="60"
                 value="0"
               />
+              <label for="margin">Frame width</label>
+              <select id="margin">
+                <option value="0">None</option>
+                <option value="1" selected>Small · 1 stud</option>
+                <option value="2">Medium · 2 studs</option>
+                <option value="3">Large · 3 studs</option>
+              </select>
+              <label for="edge">Frame colour</label>
+              <select id="edge">
+                <option value="1">White</option>
+                <option value="2">Black</option>
+                <option value="3">Light Bluish Gray</option>
+                <option value="4">Dark Bluish Gray</option>
+                <option value="5">Tan</option>
+              </select>
+              <fieldset>
+                <legend>Available baseplates</legend>
+                <label class="check"
+                  ><input id="board-48" type="checkbox" checked />48 × 48</label
+                >
+                <label class="check"
+                  ><input id="board-32" type="checkbox" checked />32 × 32</label
+                >
+                <label class="check"
+                  ><input id="board-16x32" type="checkbox" checked />16 × 32
+                  (either orientation)</label
+                >
+              </fieldset>
               <label for="pieces">Block style</label
               ><select id="pieces">
-                <option value="single">Individual 1 × 1 pieces</option>
-                <option value="mixed">Mix of 1 × 1, 1 × 2, 1 × 3, 1 × 4</option>
+                <option value="mixed" selected>
+                  Balanced · all pieces (1 × 1, 1 × 2, 1 × 4)
+                </option>
+                <option value="single">Precision · 1 × 1 only</option>
               </select>
               <label class="check"
                 ><input id="studs" type="checkbox" checked /> Show studs & block
                 outlines</label
+              >
+              <label class="check"
+                ><input id="show-boards" type="checkbox" checked />Show
+                baseplates & connectors</label
               >
               <p class="privacy">
                 Your picture stays on your device. All processing happens in
@@ -189,8 +223,8 @@
                 </div>
               </div>
               <p class="small">
-                Exact quantities for the current design. Baseplates are
-                separate.
+                Exact piece quantities, including frame and connectors.
+                Baseplates are listed below.
               </p>
               <div class="parts-scroll">
                 <table>
@@ -206,6 +240,19 @@
                   <tbody id="parts"></tbody>
                 </table>
               </div>
+              <h4>Baseplates needed</h4>
+              <ul id="board-summary" class="small"></ul>
+              <p
+                id="build-warning"
+                role="status"
+                class="build-warning"
+                hidden
+              ></p>
+              <label for="instruction-mode">Instruction order</label>
+              <select id="instruction-mode">
+                <option value="boards">Board by board (shorter guide)</option>
+                <option value="rows">Row by row (more pages)</option>
+              </select>
               <button class="primary" id="print" type="button">
                 Print building instructions
               </button>
@@ -243,9 +290,10 @@
             <div>
               <h4>Build one section at a time</h4>
               <p>
-                Print the guide for numbered 16 × 16 sections. Follow the colour
-                key and block outlines, working from the top left. Counts
-                include no spare pieces.
+                Start with the detailed map and baseplate setup. Follow numbered
+                board-by-board or row-by-row steps. Coloured pieces are new;
+                grey pieces are already placed. Align neighbouring boards before
+                placing connectors.
               </p>
             </div>
           </div>

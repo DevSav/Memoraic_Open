@@ -22,16 +22,18 @@ test("restricted palettes only produce permitted colours", () => {
   const result = quantize([255, 0, 0, 255, 0, 255, 0, 255], allowed);
   assert.ok(result.every((id) => allowed.some((c) => c.id === id)));
 });
-test("mixed packing covers every stud once, preserves colours and stays inside printed sections", () => {
+test("mixed packing covers every stud once, preserves colours and supports both orientations", () => {
   const w = 48,
     h = 32,
     grid = Array.from({ length: w * h }, (_, i) => (Math.floor(i / 7) % 3) + 1),
     blocks = pack(grid, w, h, true),
     coverage = Array(w * h).fill(0);
   for (const b of blocks) {
-    assert.equal(Math.floor(b.x / 16), Math.floor((b.x + b.length - 1) / 16));
     for (let i = 0; i < b.length; i++) {
-      const pos = b.y * w + b.x + i;
+      const pos =
+        (b.y + (b.orientation === "V" ? i : 0)) * w +
+        b.x +
+        (b.orientation === "H" ? i : 0);
       assert.equal(grid[pos], b.colour);
       coverage[pos]++;
     }
@@ -49,8 +51,11 @@ test("mixed packing covers every stud once, preserves colours and stays inside p
 });
 test("single-piece mode gives one block per stud", () =>
   assert.equal(pack(Array(32 * 32).fill(1), 32, 32, false).length, 1024));
-test("uniform rows use 1 x 4 blocks in mixed mode", () =>
-  assert.equal(pack(Array(32 * 32).fill(1), 32, 32, true).length, 256));
+test("balanced mode uses only original sizes and reduces piece count", () => {
+  const blocks = pack(Array(32 * 32).fill(1), 32, 32, true);
+  assert.ok(blocks.every((b) => [1, 2, 4].includes(b.length)));
+  assert.ok(blocks.length < 1024);
+});
 
 test("original custom palette preserves names, RGB values and aliases", () => {
   const fixture = require("./original-options.json");

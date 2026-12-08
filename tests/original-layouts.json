@@ -1,0 +1,157 @@
+[
+  {
+    "name": "32x32-0-uniform",
+    "w": 32,
+    "h": 32,
+    "margin": 0,
+    "pattern": "uniform",
+    "boards": [
+      {
+        "id": 1,
+        "x": 0,
+        "y": 0,
+        "width": 32,
+        "height": 32
+      }
+    ],
+    "sha256": "2e3f00e5951c5954c1a864b9fafe805a848fa60c37d5ab2e0b7b813c1200fffa"
+  },
+  {
+    "name": "64x32-0-uniform",
+    "w": 64,
+    "h": 32,
+    "margin": 0,
+    "pattern": "uniform",
+    "boards": [
+      {
+        "id": 1,
+        "x": 0,
+        "y": 0,
+        "width": 32,
+        "height": 32
+      },
+      {
+        "id": 2,
+        "x": 32,
+        "y": 0,
+        "width": 32,
+        "height": 32
+      }
+    ],
+    "sha256": "92ebef6ee7e32add7757b32917c481216eead7d18086212572f04f47a01a0a8f"
+  },
+  {
+    "name": "64x64-1-uniform",
+    "w": 64,
+    "h": 64,
+    "margin": 1,
+    "pattern": "uniform",
+    "boards": [
+      {
+        "id": 1,
+        "x": 0,
+        "y": 0,
+        "width": 32,
+        "height": 32
+      },
+      {
+        "id": 2,
+        "x": 32,
+        "y": 0,
+        "width": 32,
+        "height": 32
+      },
+      {
+        "id": 3,
+        "x": 0,
+        "y": 32,
+        "width": 32,
+        "height": 32
+      },
+      {
+        "id": 4,
+        "x": 32,
+        "y": 32,
+        "width": 32,
+        "height": 32
+      }
+    ],
+    "sha256": "53ae7313b8030412c5e5b23a3dddf62b20e3470f479aae3902132edba46cd8cf"
+  },
+  {
+    "name": "64x64-2-stripe",
+    "w": 64,
+    "h": 64,
+    "margin": 2,
+    "pattern": "stripe",
+    "boards": [
+      {
+        "id": 1,
+        "x": 0,
+        "y": 0,
+        "width": 32,
+        "height": 32
+      },
+      {
+        "id": 2,
+        "x": 32,
+        "y": 0,
+        "width": 32,
+        "height": 32
+      },
+      {
+        "id": 3,
+        "x": 0,
+        "y": 32,
+        "width": 32,
+        "height": 32
+      },
+      {
+        "id": 4,
+        "x": 32,
+        "y": 32,
+        "width": 32,
+        "height": 32
+      }
+    ],
+    "sha256": "28b3c25fb0b34a22bd8fa66cf50b50f17132dc707eae622be5b0d33879424451"
+  },
+  {
+    "name": "64x64-1-pattern",
+    "w": 64,
+    "h": 64,
+    "margin": 1,
+    "pattern": "pattern",
+    "boards": [
+      {
+        "id": 1,
+        "x": 0,
+        "y": 0,
+        "width": 32,
+        "height": 32
+      },
+      {
+        "id": 2,
+        "x": 32,
+        "y": 0,
+        "width": 32,
+        "height": 32
+      },
+      {
+        "id": 3,
+        "x": 0,
+        "y": 32,
+        "width": 32,
+        "height": 32
+      },
+      {
+        "id": 4,
+        "x": 32,
+        "y": 32,
+        "width": 32,
+        "height": 32
+      }
+    ],
+    "sha256": "a08fa49bc843a684d57765a115e6a4d413e33b911f939cae2ef5cde732019028"
+  }
+]
