@@ -12,7 +12,6 @@ const files = new Map([
   ["/README.md", "README.md"],
   ["/CONTRIBUTING.md", "CONTRIBUTING.md"],
   ["/LICENSE", "LICENSE"],
-  ["/NOTICE", "NOTICE"],
 ]);
 const types = {
   ".html": "text/html; charset=utf-8",

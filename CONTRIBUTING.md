@@ -44,4 +44,4 @@ Include the browser and operating system, steps to reproduce, what you expected,
 
 ## Licence
 
-By submitting a contribution, you agree that it can be distributed under this project's PolyForm Noncommercial License 1.0.0. Only contribute code and assets that you have permission to share.
+By submitting a contribution, you agree that it can be distributed under this project's MIT licence. Only contribute code and assets that you have permission to share.

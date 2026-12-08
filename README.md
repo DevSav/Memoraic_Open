@@ -2,7 +2,7 @@
 
 **Turn a picture into a brick mosaic — with a live preview, a parts list, and free printable instructions.**
 
-Memoraic is a small, source-available workshop with an old-web look. Choose a picture, experiment with the settings, and build something you can hold. Everything runs in your browser: no account, checkout, or image-processing service.
+Memoraic is a small, open-source workshop with an old-web look. Choose a picture, experiment with the settings, and build something you can hold. Everything runs in your browser: no account, checkout, or image-processing service.
 
 ## Get started
 
@@ -112,7 +112,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow and manual c
 
 ## Hosting
 
-The app can be served by any static host. Publish `index.html`, `style.css`, `core.js`, and `app.js` together at the same path. There is no backend, build command, or environment configuration. Include `README.md`, `LICENSE`, and `NOTICE` so the project information remains available.
+The app can be served by any static host. Publish `index.html`, `style.css`, `core.js`, and `app.js` together at the same path. There is no backend, build command, or environment configuration. Include `README.md` and `LICENSE` so the project information remains available.
 
 The included Node server is a local development convenience, not a production hosting service.
 
@@ -122,12 +122,6 @@ Bug reports, accessibility improvements, documentation fixes, and pull requests 
 
 ## Licence
 
-Starting with version 0.2.0, Memoraic is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Keep the [required copyright notice](NOTICE) with redistributed copies.
-
-Noncommercial use, modification, and sharing are permitted under the licence. Commercial resale and commercial services using this software require separate permission from DevSav. Read the full licence for its permitted-purpose definitions, including personal uses and noncommercial organizations.
-
-This is **source-available software for noncommercial use**, rather than OSI-defined open source. The included sample artwork is drawn by the app and covered by the same licence.
-
-Earlier commits through `2bf6ffd` were offered under MIT. This change does not revoke permissions already granted for those versions.
+Memoraic is released under the [MIT License](LICENSE). The included sample artwork is drawn by the app and covered by the same licence.
 
 Memoraic is an independent project and is not affiliated with or endorsed by the LEGO Group.
