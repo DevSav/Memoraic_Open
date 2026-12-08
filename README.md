@@ -22,8 +22,9 @@ Open [localhost:4173](http://127.0.0.1:4173). No dependency installation or buil
 
 - Upload JPG, PNG, or WebP pictures up to 20 MB.
 - Choose a width of 32, 48, 64, or 96 studs, with square, portrait, or landscape layouts.
+- Choose a custom longest side from 32 to 192 studs in steps of 16; the other side follows your picture using the original baseplate-compatible sizing rules.
 - Adjust zoom, horizontal and vertical crop position, and brightness.
-- Use the classic 23-colour palette, four greyscale colours, or eight warm tones.
+- Use the original classic palette (23 colours) or expanded custom palette (51 colour names), plus greyscale and warm-tone subsets. Automatic mode uses the expanded palette for custom sizes. Original aliases with identical RGB values are preserved; matching favours the first name.
 - Build with individual 1 × 1 pieces or a mix of horizontal 1 × 1, 1 × 2, 1 × 3, and 1 × 4 pieces.
 - See the mosaic and required quantities update as you change settings.
 - Download the parts list as CSV and the mosaic preview as PNG.
@@ -57,7 +58,7 @@ The browser crops and resizes the picture using Canvas, composites transparency 
 - Counts exclude baseplates and spare pieces. Dimensions assume an 8 mm stud spacing.
 - Layout heights round to multiples of 16 studs, so some sizes have slightly different aspect ratios.
 - The guide describes a flat mosaic. It does not design frames, structural supports, or connectors between baseplates.
-- Colour matching uses RGB distance; it does not yet support perceptual matching, dithering, or custom palettes.
+- Colour matching uses RGB distance; it does not yet support perceptual matching, dithering, or user-defined colour values.
 - Projects are not saved between visits. Export your preview and instructions before leaving.
 - Large images and long print guides can take more memory, especially on phones.
 

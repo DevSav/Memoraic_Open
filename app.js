@@ -1,6 +1,7 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-const { palette, getPalette, quantize, pack, inventory } = Mosaic;
+const { palette, getPalette, customDimensions, quantize, pack, inventory } =
+  Mosaic;
 const preview = $("mosaic"),
   ctx = preview.getContext("2d");
 let source = null,
@@ -107,8 +108,21 @@ function crop(w, h) {
 }
 function render() {
   if (!source) return;
-  const w = Number($("size").value),
-    h = Math.round((w * Number($("shape").value)) / 16) * 16;
+  const custom = $("size").value === "custom";
+  $("custom-size-controls").hidden = !custom;
+  $("shape").disabled = custom;
+  $("custom-size-value").textContent = $("custom-size").value + " studs";
+  const standardWidth = Number($("size").value);
+  const { w, h } = custom
+    ? customDimensions(
+        source.naturalWidth || source.width,
+        source.naturalHeight || source.height,
+        Number($("custom-size").value),
+      )
+    : {
+        w: standardWidth,
+        h: Math.round((standardWidth * Number($("shape").value)) / 16) * 16,
+      };
   const small = canvas(w, h),
     p = small.getContext("2d");
   p.fillStyle = "#fff";
@@ -116,7 +130,7 @@ function render() {
   p.drawImage(source, ...crop(w, h), 0, 0, w, h);
   const grid = quantize(
     p.getImageData(0, 0, w, h).data,
-    getPalette($("palette").value),
+    getPalette($("palette").value, custom),
     Number($("brightness").value),
   );
   const blocks = pack(grid, w, h, $("pieces").value === "mixed"),
@@ -387,6 +401,7 @@ $("upload").addEventListener("change", (e) => loadFile(e.target.files[0]));
 $("sample").addEventListener("click", sample);
 for (const id of [
   "size",
+  "custom-size",
   "shape",
   "zoom",
   "panX",

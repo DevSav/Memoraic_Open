@@ -1,0 +1,113 @@
+{
+  "palette": [
+    ["White", 242, 243, 242],
+    ["Black", 27, 42, 52],
+    ["Light Bluish Gray", 160, 165, 169],
+    ["Dark Bluish Gray", 99, 95, 98],
+    ["Tan", 228, 205, 158],
+    ["Dark Tan", 174, 160, 111],
+    ["Nougat", 204, 142, 104],
+    ["Medium Nougat", 170, 125, 85],
+    ["Reddish Brown", 105, 64, 40],
+    ["Dark Brown", 72, 47, 36],
+    ["Blue", 13, 105, 172],
+    ["Dark Blue", 0, 57, 94],
+    ["Sand Blue", 116, 134, 157],
+    ["Medium Azure", 104, 195, 226],
+    ["Red", 196, 40, 27],
+    ["Dark Red", 123, 46, 47],
+    ["Yellow", 245, 205, 47],
+    ["Bright Light Orange", 248, 187, 61],
+    ["Orange", 218, 133, 65],
+    ["Olive Green", 154, 154, 99],
+    ["Sand Green", 120, 144, 130],
+    ["Dark Green", 24, 70, 50],
+    ["Medium Lavender", 160, 110, 185],
+    ["Bright Red", 196, 40, 27],
+    ["Bright Pink", 244, 154, 193],
+    ["Dark Pink", 228, 93, 150],
+    ["Magenta", 146, 57, 120],
+    ["Coral", 255, 111, 105],
+    ["Very Light Orange", 243, 207, 155],
+    ["Very Light Yellow", 255, 242, 126],
+    ["Bright Light Yellow", 255, 240, 99],
+    ["Pear Gold", 170, 127, 46],
+    ["Dark Army Green", 75, 105, 47],
+    ["Lime", 187, 233, 11],
+    ["Bright Green", 75, 159, 74],
+    ["Yellowish Green", 226, 249, 154],
+    ["Aqua", 183, 215, 213],
+    ["Dark Azure", 70, 155, 195],
+    ["Medium Blue", 90, 147, 219],
+    ["Bright Light Blue", 159, 195, 233],
+    ["Light Blue", 180, 210, 227],
+    ["Dark Purple", 63, 54, 145],
+    ["Lavender", 150, 142, 194],
+    ["Light Violet", 203, 202, 235],
+    ["Medium Stone Gray", 160, 165, 169],
+    ["Flat Silver", 135, 141, 143],
+    ["Dark Orange", 169, 85, 35],
+    ["Orange Brown", 179, 88, 42],
+    ["Milky White", 238, 238, 232],
+    ["Very Light Bluish Gray", 205, 205, 205],
+    ["Dark Turquoise", 0, 143, 155]
+  ],
+  "sizes": [
+    {
+      "input": [1000, 1000, 80],
+      "expected": {
+        "w": 80,
+        "h": 80
+      }
+    },
+    {
+      "input": [1600, 900, 80],
+      "expected": {
+        "w": 80,
+        "h": 48
+      }
+    },
+    {
+      "input": [900, 1600, 80],
+      "expected": {
+        "w": 48,
+        "h": 80
+      }
+    },
+    {
+      "input": [1100, 1000, 112],
+      "expected": {
+        "w": 112,
+        "h": 112
+      }
+    },
+    {
+      "input": [4000, 1000, 48],
+      "expected": {
+        "w": 48,
+        "h": 32
+      }
+    },
+    {
+      "input": [1000, 4000, 48],
+      "expected": {
+        "w": 32,
+        "h": 48
+      }
+    },
+    {
+      "input": [1600, 900, 192],
+      "expected": {
+        "w": 192,
+        "h": 112
+      }
+    },
+    {
+      "input": [900, 1600, 192],
+      "expected": {
+        "w": 112,
+        "h": 192
+      }
+    }
+  ]
+}

@@ -75,7 +75,27 @@
                 <option value="48" selected>Medium · 48 studs wide</option>
                 <option value="64">Large · 64 studs wide</option>
                 <option value="96">Extra large · 96 studs wide</option>
+                <option value="custom">Custom · match your picture</option>
               </select>
+              <div id="custom-size-controls" hidden>
+                <label for="custom-size"
+                  >Longest side
+                  <output id="custom-size-value">80 studs</output></label
+                >
+                <input
+                  id="custom-size"
+                  type="range"
+                  min="32"
+                  max="192"
+                  step="16"
+                  value="80"
+                  aria-describedby="custom-size-help"
+                />
+                <p id="custom-size-help" class="small">
+                  32–192 studs in steps of 16. The other side follows your
+                  picture and fits compatible baseplates.
+                </p>
+              </div>
               <label for="shape">Layout</label
               ><select id="shape">
                 <option value="1">Square</option>
@@ -101,7 +121,11 @@
               </fieldset>
               <label for="palette">Colour palette</label
               ><select id="palette">
+                <option value="auto">Automatic · classic or custom</option>
                 <option value="all">Classic · 23 colours</option>
+                <option value="custom">
+                  Original custom · 51 colour names
+                </option>
                 <option value="gray">Black & white · 4 colours</option>
                 <option value="warm">Warm tones · 8 colours</option>
               </select>
