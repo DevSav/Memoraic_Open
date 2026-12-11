@@ -2,7 +2,7 @@
 
 **Turn a picture into a brick mosaic — with a live preview, a parts list, and free printable instructions.**
 
-Memoraic is a small, open-source workshop with an old-web look. Choose a picture, experiment with the settings, and build something you can hold. Everything runs in your browser: no account, checkout, or image-processing service.
+Memoraic is a small, open-source workshop. Choose a picture, experiment with the settings, and build something you can hold. Everything runs in your browser: no account, checkout, or image-processing service.
 
 ## Get started
 
